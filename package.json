@@ -1,0 +1,34 @@
+{
+  "name": "naver-cafe-automation",
+  "version": "1.0.0",
+  "description": "네이버 카페 자동 게시글 작성 도구",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder"
+  },
+  "keywords": [
+    "naver",
+    "cafe",
+    "automation"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "electron": "^30.0.0",
+    "electron-builder": "^24.9.1"
+  },
+  "dependencies": {
+    "axios": "^1.6.2"
+  },
+  "build": {
+    "appId": "com.navercafe.automation",
+    "productName": "네이버 카페 자동화",
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "icon.ico"
+    }
+  }
+}

@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>네이버 카페 자동화 도구</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cafe: {
+                            cream: '#FAF6F1',
+                            beige: '#E8DED2',
+                            brown: '#A67C52',
+                            darkbrown: '#6F4E37',
+                            espresso: '#3E2723',
+                        }
+                    },
+                    fontFamily: {
+                        display: ['Playfair Display', 'serif'],
+                        sans: ['Noto Sans KR', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.1); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .pulse-dot {
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .slide-in {
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        .coffee-steam {
+            position: relative;
+        }
+
+        .coffee-steam::before {
+            content: '☕';
+            position: absolute;
+            left: -30px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 24px;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-cafe-cream via-cafe-beige to-cafe-cream min-h-screen">
+    <!-- Background Pattern -->
+    <div class="fixed inset-0 opacity-5 pointer-events-none" style="background-image: url('data:image/svg+xml,%3Csvg width=\"60\" height=\"60\" viewBox=\"0 0 60 60\" xmlns=\"http://www.w3.org/2000/svg\"%3E%3Cg fill=\"none\" fill-rule=\"evenodd\"%3E%3Cg fill=\"%236F4E37\" fill-opacity=\"0.4\"%3E%3Cpath d=\"M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
+
+    <div class="container mx-auto px-4 py-8 max-w-6xl relative">
+        <!-- Header -->
+        <header class="text-center mb-12 fade-in">
+            <div class="inline-block mb-6 float-animation">
+                <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-to-br from-cafe-brown to-cafe-darkbrown flex items-center justify-center shadow-2xl">
+                    <span class="text-4xl">☕</span>
+                </div>
+            </div>
+            <h1 class="text-5xl font-display font-bold text-cafe-espresso mb-3 tracking-tight coffee-steam">
+                Cafe Automation
+            </h1>
+            <p class="text-lg text-cafe-darkbrown/70 font-light">네이버 카페 자동 게시글 작성 도구</p>
+
+            <!-- Status Badge -->
+            <div class="mt-6 inline-flex items-center gap-3 px-6 py-3 rounded-full glass-effect shadow-lg border border-cafe-beige/50">
+                <div id="status-dot" class="w-3 h-3 rounded-full bg-red-500 pulse-dot"></div>
+                <span id="status-text" class="text-sm font-medium text-cafe-espresso">로그아웃 상태</span>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            <!-- Left Column - Login & Cafes -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- Login Section -->
+                <div class="glass-effect rounded-2xl shadow-xl p-6 border border-cafe-beige/50 fade-in" id="login-section">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 rounded-lg bg-cafe-brown/10 flex items-center justify-center">
+                            <span class="text-xl">🔐</span>
+                        </div>
+                        <h2 class="text-2xl font-display font-bold text-cafe-espresso">로그인</h2>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-cafe-darkbrown mb-2">아이디</label>
+                            <input type="text" id="user-id"
+                                class="w-full px-4 py-3 rounded-xl border-2 border-cafe-beige focus:border-cafe-brown focus:ring-4 focus:ring-cafe-brown/10 transition-all outline-none bg-white/80"
+                                placeholder="네이버 아이디">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-cafe-darkbrown mb-2">비밀번호</label>
+                            <input type="password" id="user-password"
+                                class="w-full px-4 py-3 rounded-xl border-2 border-cafe-beige focus:border-cafe-brown focus:ring-4 focus:ring-cafe-brown/10 transition-all outline-none bg-white/80"
+                                placeholder="비밀번호">
+                        </div>
+
+                        <button id="login-btn"
+                            class="w-full bg-gradient-to-r from-cafe-brown to-cafe-darkbrown text-white font-semibold py-3 px-6 rounded-xl hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 active:translate-y-0">
+                            로그인
+                        </button>
+
+                        <button id="logout-btn" style="display: none;"
+                            class="w-full bg-gray-500 hover:bg-gray-600 text-white font-semibold py-3 px-6 rounded-xl hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 active:translate-y-0">
+                            로그아웃
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Cafe Management Section -->
+                <div class="glass-effect rounded-2xl shadow-xl p-6 border border-cafe-beige/50 fade-in" style="animation-delay: 0.1s;">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-cafe-brown/10 flex items-center justify-center">
+                                <span class="text-xl">📚</span>
+                            </div>
+                            <h2 class="text-xl font-display font-bold text-cafe-espresso">카페 목록</h2>
+                        </div>
+                        <button id="add-cafe-btn"
+                            class="w-8 h-8 rounded-lg bg-cafe-brown hover:bg-cafe-darkbrown text-white flex items-center justify-center transition-all hover:scale-110"
+                            title="카페 추가">
+                            <span class="text-lg">+</span>
+                        </button>
+                    </div>
+
+                    <!-- Cafe List -->
+                    <div id="cafe-list" class="space-y-2 max-h-64 overflow-y-auto pr-2">
+                        <p class="text-sm text-cafe-darkbrown/60 text-center py-4">저장된 카페가 없습니다</p>
+                    </div>
+                </div>
+
+                <!-- Log Section -->
+                <div class="glass-effect rounded-2xl shadow-xl p-6 border border-cafe-beige/50 fade-in" style="animation-delay: 0.2s;">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-lg bg-cafe-brown/10 flex items-center justify-center">
+                            <span class="text-xl">📋</span>
+                        </div>
+                        <h2 class="text-xl font-display font-bold text-cafe-espresso">작업 로그</h2>
+                    </div>
+                    <div id="log-container" class="space-y-2 max-h-64 overflow-y-auto pr-2">
+                        <div class="log-item info">프로그램이 시작되었습니다.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column - Post Creation -->
+            <div class="lg:col-span-3 fade-in" id="post-section" style="display: none; animation-delay: 0.3s;">
+                <div class="glass-effect rounded-2xl shadow-xl p-8 border border-cafe-beige/50">
+                    <div class="flex items-center gap-3 mb-8">
+                        <div class="w-12 h-12 rounded-lg bg-cafe-brown/10 flex items-center justify-center">
+                            <span class="text-2xl">✏️</span>
+                        </div>
+                        <h2 class="text-3xl font-display font-bold text-cafe-espresso">게시글 작성</h2>
+                    </div>
+
+                    <div class="space-y-6">
+                        <!-- Cafe URL with dropdown -->
+                        <div>
+                            <label class="flex items-center gap-2 text-sm font-semibold text-cafe-darkbrown mb-2">
+                                <span>🔗</span>
+                                카페 게시판 URL
+                            </label>
+                            <div class="flex gap-2">
+                                <select id="cafe-select"
+                                    class="flex-1 px-4 py-3 rounded-xl border-2 border-cafe-beige focus:border-cafe-brown focus:ring-4 focus:ring-cafe-brown/10 transition-all outline-none bg-white/80">
+                                    <option value="">카페를 선택하거나 직접 입력하세요</option>
+                                </select>
+                                <button id="use-custom-url-btn"
+                                    class="px-4 py-3 rounded-xl bg-cafe-brown/10 hover:bg-cafe-brown/20 text-cafe-darkbrown font-medium transition-all"
+                                    title="직접 입력">
+                                    ✏️
+                                </button>
+                            </div>
+                            <input type="text" id="cafe-url" style="display: none;"
+                                class="w-full px-4 py-3 rounded-xl border-2 border-cafe-beige focus:border-cafe-brown focus:ring-4 focus:ring-cafe-brown/10 transition-all outline-none bg-white/80 mt-2"
+                                placeholder="https://cafe.naver.com/...">
+                            <p class="text-xs text-cafe-darkbrown/60 mt-1.5 ml-1">저장된 카페 선택 또는 URL 직접 입력</p>
+                        </div>
+
+                        <!-- Title -->
+                        <div>
+                            <label class="flex items-center gap-2 text-sm font-semibold text-cafe-darkbrown mb-2">
+                                <span>📝</span>
+                                제목
+                            </label>
+                            <input type="text" id="post-title"
+                                class="w-full px-4 py-3 rounded-xl border-2 border-cafe-beige focus:border-cafe-brown focus:ring-4 focus:ring-cafe-brown/10 transition-all outline-none bg-white/80"
+                                placeholder="게시글 제목을 입력하세요">
+                        </div>
+
+                        <!-- Content -->
+                        <div>
+                            <label class="flex items-center justify-between text-sm font-semibold text-cafe-darkbrown mb-2">
+                                <span class="flex items-center gap-2">
+                                    <span>📄</span>
+                                    본문
+                                </span>
+                                <button id="open-ai-modal-btn" type="button"
+                                    class="px-3 py-1.5 text-xs rounded-lg bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:from-purple-600 hover:to-pink-600 transition-all hover:scale-105">
+                                    ✨ AI로 생성하기
+                                </button>
+                            </label>
+                            <textarea id="post-content" rows="6"
+                                class="w-full px-4 py-3 rounded-xl border-2 border-cafe-beige focus:border-cafe-brown focus:ring-4 focus:ring-cafe-brown/10 transition-all outline-none resize-y bg-white/80"
+                                placeholder="게시글 내용을 입력하세요 (또는 AI로 생성하기 버튼 클릭)"></textarea>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Image Path -->
+                            <div>
+                                <label class="flex items-center gap-2 text-sm font-semibold text-cafe-darkbrown mb-2">
+                                    <span>🖼️</span>
+                                    이미지 경로 <span class="text-xs font-normal text-cafe-brown">(선택)</span>
+                                </label>
+                                <input type="text" id="image-path"
+                                    class="w-full px-4 py-3 rounded-xl border-2 border-cafe-beige focus:border-cafe-brown focus:ring-4 focus:ring-cafe-brown/10 transition-all outline-none bg-white/80"
+                                    placeholder="C:\Users\...\image.png">
+                                <p class="text-xs text-cafe-darkbrown/60 mt-1.5 ml-1">이미지 파일 전체 경로</p>
+                            </div>
+
+                            <!-- Location -->
+                            <div>
+                                <label class="flex items-center gap-2 text-sm font-semibold text-cafe-darkbrown mb-2">
+                                    <span>📍</span>
+                                    장소 <span class="text-xs font-normal text-cafe-brown">(선택)</span>
+                                </label>
+                                <input type="text" id="location"
+                                    class="w-full px-4 py-3 rounded-xl border-2 border-cafe-beige focus:border-cafe-brown focus:ring-4 focus:ring-cafe-brown/10 transition-all outline-none bg-white/80"
+                                    placeholder="강남맛집">
+                                <p class="text-xs text-cafe-darkbrown/60 mt-1.5 ml-1">추가할 장소명</p>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button id="submit-btn"
+                            class="w-full bg-gradient-to-r from-cafe-brown to-cafe-darkbrown text-white font-bold py-4 px-8 rounded-xl hover:shadow-2xl hover:-translate-y-1 transition-all duration-200 active:translate-y-0 text-lg mt-4">
+                            <span class="flex items-center justify-center gap-2">
+                                <span>💾</span>
+                                게시글 임시저장
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="text-center mt-12 pb-8">
+            <p class="text-sm text-cafe-darkbrown/60">
+                © 2024 Cafe Automation Tool · Made with
+                <span class="text-cafe-brown">☕</span>
+                &
+                <span class="text-cafe-brown">❤️</span>
+            </p>
+        </footer>
+    </div>
+
+    <!-- Add Cafe Modal -->
+    <div id="add-cafe-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center z-50">
+        <div class="glass-effect rounded-2xl shadow-2xl p-8 max-w-lg w-full mx-4 border border-cafe-beige/50 fade-in">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-2xl font-display font-bold text-cafe-espresso">카페 추가</h3>
+                <button id="close-modal-btn" class="text-cafe-darkbrown/60 hover:text-cafe-espresso text-2xl">&times;</button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-cafe-darkbrown mb-2">카페 이름</label>
+                    <input type="text" id="new-cafe-name"
+                        class="w-full px-4 py-3 rounded-xl border-2 border-cafe-beige focus:border-cafe-brown focus:ring-4 focus:ring-cafe-brown/10 transition-all outline-none bg-white/80"
+                        placeholder="예: 맛집 카페">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-cafe-darkbrown mb-2">게시판 URL</label>
+                    <input type="text" id="new-cafe-url"
+                        class="w-full px-4 py-3 rounded-xl border-2 border-cafe-beige focus:border-cafe-brown focus:ring-4 focus:ring-cafe-brown/10 transition-all outline-none bg-white/80"
+                        placeholder="https://cafe.naver.com/...">
+                </div>
+
+                <div class="flex gap-3 mt-6">
+                    <button id="save-cafe-btn"
+                        class="flex-1 bg-gradient-to-r from-cafe-brown to-cafe-darkbrown text-white font-semibold py-3 px-6 rounded-xl hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200">
+                        저장
+                    </button>
+                    <button id="cancel-modal-btn"
+                        class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 font-semibold py-3 px-6 rounded-xl hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200">
+                        취소
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Generate Modal -->
+    <div id="ai-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center z-50">
+        <div class="glass-effect rounded-2xl shadow-2xl p-8 max-w-lg w-full mx-4 border border-cafe-beige/50 fade-in">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-2xl font-display font-bold text-cafe-espresso">✨ AI 콘텐츠 생성</h3>
+                <button id="close-ai-modal-btn" class="text-cafe-darkbrown/60 hover:text-cafe-espresso text-2xl">&times;</button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-cafe-darkbrown mb-2">Gemini API Key</label>
+                    <input type="password" id="gemini-api-key"
+                        class="w-full px-4 py-3 rounded-xl border-2 border-cafe-beige focus:border-cafe-brown focus:ring-4 focus:ring-cafe-brown/10 transition-all outline-none bg-white/80"
+                        placeholder="Gemini API 키를 입력하세요">
+                    <p class="text-xs text-cafe-darkbrown/60 mt-1.5 ml-1">
+                        API 키는 <a href="https://aistudio.google.com/apikey" target="_blank" class="text-purple-600 hover:underline">Google AI Studio</a>에서 발급받을 수 있습니다
+                    </p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-cafe-darkbrown mb-2">키워드</label>
+                    <input type="text" id="ai-keyword"
+                        class="w-full px-4 py-3 rounded-xl border-2 border-cafe-beige focus:border-cafe-brown focus:ring-4 focus:ring-cafe-brown/10 transition-all outline-none bg-white/80"
+                        placeholder="예: 강남 맛집, 독서 취미, 운동 방법">
+                    <p class="text-xs text-cafe-darkbrown/60 mt-1.5 ml-1">글 작성에 사용할 주제 또는 키워드를 입력하세요</p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-cafe-darkbrown mb-2">콘텐츠 유형</label>
+                    <div class="grid grid-cols-3 gap-3">
+                        <button type="button" class="content-type-btn px-4 py-3 rounded-xl border-2 border-cafe-beige hover:border-cafe-brown hover:bg-cafe-brown/10 transition-all text-sm font-medium"
+                            data-type="review">
+                            📝 후기글
+                        </button>
+                        <button type="button" class="content-type-btn px-4 py-3 rounded-xl border-2 border-cafe-beige hover:border-cafe-brown hover:bg-cafe-brown/10 transition-all text-sm font-medium"
+                            data-type="introduction">
+                            👋 자기소개
+                        </button>
+                        <button type="button" class="content-type-btn px-4 py-3 rounded-xl border-2 border-cafe-beige hover:border-cafe-brown hover:bg-cafe-brown/10 transition-all text-sm font-medium"
+                            data-type="question">
+                            ❓ 질문
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex gap-3 mt-6">
+                    <button id="generate-ai-btn"
+                        class="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-semibold py-3 px-6 rounded-xl hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200">
+                        ✨ AI 생성하기
+                    </button>
+                    <button id="cancel-ai-modal-btn"
+                        class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 font-semibold py-3 px-6 rounded-xl hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200">
+                        취소
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000';
+        let isLoggedIn = false;
+        let cafes = JSON.parse(localStorage.getItem('cafes') || '[]');
+        let useCustomUrl = false;
+        let selectedContentType = 'review';
+
+        const loginSection = document.getElementById('login-section');
+        const postSection = document.getElementById('post-section');
+        const loginBtn = document.getElementById('login-btn');
+        const logoutBtn = document.getElementById('logout-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const statusText = document.getElementById('status-text');
+        const statusDot = document.getElementById('status-dot');
+        const logContainer = document.getElementById('log-container');
+        const cafeList = document.getElementById('cafe-list');
+        const cafeSelect = document.getElementById('cafe-select');
+        const cafeUrl = document.getElementById('cafe-url');
+        const addCafeBtn = document.getElementById('add-cafe-btn');
+        const addCafeModal = document.getElementById('add-cafe-modal');
+        const useCustomUrlBtn = document.getElementById('use-custom-url-btn');
+        const aiModal = document.getElementById('ai-modal');
+        const openAiModalBtn = document.getElementById('open-ai-modal-btn');
+
+        // Cafe Management
+        function renderCafeList() {
+            if (cafes.length === 0) {
+                cafeList.innerHTML = '<p class="text-sm text-cafe-darkbrown/60 text-center py-4">저장된 카페가 없습니다</p>';
+                cafeSelect.innerHTML = '<option value="">카페를 선택하거나 직접 입력하세요</option>';
+                return;
+            }
+
+            cafeList.innerHTML = cafes.map((cafe, index) => `
+                <div class="group p-3 rounded-lg bg-white/60 hover:bg-cafe-brown/10 transition-all border border-cafe-beige/30 slide-in">
+                    <div class="flex items-center justify-between">
+                        <div class="flex-1 min-w-0">
+                            <p class="font-semibold text-cafe-espresso text-sm truncate">${cafe.name}</p>
+                            <p class="text-xs text-cafe-darkbrown/60 truncate">${cafe.url}</p>
+                        </div>
+                        <div class="flex gap-1 ml-2">
+                            <button onclick="editCafe(${index})"
+                                class="w-7 h-7 rounded-lg bg-cafe-brown/10 hover:bg-cafe-brown/20 text-cafe-brown flex items-center justify-center transition-all opacity-0 group-hover:opacity-100"
+                                title="수정">
+                                ✏️
+                            </button>
+                            <button onclick="deleteCafe(${index})"
+                                class="w-7 h-7 rounded-lg bg-red-100 hover:bg-red-200 text-red-600 flex items-center justify-center transition-all opacity-0 group-hover:opacity-100"
+                                title="삭제">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            cafeSelect.innerHTML = '<option value="">카페 선택</option>' +
+                cafes.map((cafe, index) => `<option value="${index}">${cafe.name}</option>`).join('');
+        }
+
+        function addCafe() {
+            const name = document.getElementById('new-cafe-name').value.trim();
+            const url = document.getElementById('new-cafe-url').value.trim();
+
+            if (!name || !url) {
+                addLog('카페 이름과 URL을 모두 입력해주세요.', 'warning');
+                return;
+            }
+
+            cafes.push({ name, url });
+            localStorage.setItem('cafes', JSON.stringify(cafes));
+            renderCafeList();
+            closeModal();
+            addLog(`카페 "${name}"이(가) 추가되었습니다.`, 'success');
+        }
+
+        function editCafe(index) {
+            const cafe = cafes[index];
+            document.getElementById('new-cafe-name').value = cafe.name;
+            document.getElementById('new-cafe-url').value = cafe.url;
+            addCafeModal.classList.remove('hidden');
+            addCafeModal.classList.add('flex');
+
+            document.getElementById('save-cafe-btn').onclick = () => {
+                const name = document.getElementById('new-cafe-name').value.trim();
+                const url = document.getElementById('new-cafe-url').value.trim();
+
+                if (!name || !url) {
+                    addLog('카페 이름과 URL을 모두 입력해주세요.', 'warning');
+                    return;
+                }
+
+                cafes[index] = { name, url };
+                localStorage.setItem('cafes', JSON.stringify(cafes));
+                renderCafeList();
+                closeModal();
+                addLog(`카페 "${name}"이(가) 수정되었습니다.`, 'success');
+            };
+        }
+
+        function deleteCafe(index) {
+            if (confirm(`"${cafes[index].name}" 카페를 삭제하시겠습니까?`)) {
+                const deletedName = cafes[index].name;
+                cafes.splice(index, 1);
+                localStorage.setItem('cafes', JSON.stringify(cafes));
+                renderCafeList();
+                addLog(`카페 "${deletedName}"이(가) 삭제되었습니다.`, 'info');
+            }
+        }
+
+        function closeModal() {
+            addCafeModal.classList.remove('flex');
+            addCafeModal.classList.add('hidden');
+            document.getElementById('new-cafe-name').value = '';
+            document.getElementById('new-cafe-url').value = '';
+            document.getElementById('save-cafe-btn').onclick = addCafe;
+        }
+
+        // Event Listeners
+        addCafeBtn.addEventListener('click', () => {
+            addCafeModal.classList.remove('hidden');
+            addCafeModal.classList.add('flex');
+        });
+
+        document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+        document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+        document.getElementById('save-cafe-btn').addEventListener('click', addCafe);
+
+        cafeSelect.addEventListener('change', (e) => {
+            const index = e.target.value;
+            if (index !== '') {
+                cafeUrl.value = cafes[index].url;
+                useCustomUrl = false;
+                cafeUrl.style.display = 'none';
+                cafeSelect.style.display = 'block';
+            }
+        });
+
+        useCustomUrlBtn.addEventListener('click', () => {
+            useCustomUrl = !useCustomUrl;
+            if (useCustomUrl) {
+                cafeSelect.style.display = 'none';
+                cafeUrl.style.display = 'block';
+                cafeUrl.focus();
+                useCustomUrlBtn.style.backgroundColor = 'rgba(166, 124, 82, 0.2)';
+            } else {
+                cafeSelect.style.display = 'block';
+                cafeUrl.style.display = 'none';
+                useCustomUrlBtn.style.backgroundColor = '';
+            }
+        });
+
+        // Log function
+        function addLog(message, type = 'info') {
+            const icons = {
+                info: 'ℹ️',
+                success: '✅',
+                error: '❌',
+                warning: '⚠️'
+            };
+
+            const colors = {
+                info: 'bg-blue-50 border-blue-200 text-blue-800',
+                success: 'bg-green-50 border-green-200 text-green-800',
+                error: 'bg-red-50 border-red-200 text-red-800',
+                warning: 'bg-amber-50 border-amber-200 text-amber-800'
+            };
+
+            const logItem = document.createElement('div');
+            logItem.className = `log-item ${colors[type]} px-4 py-2.5 rounded-lg border-l-4 text-sm fade-in`;
+            logItem.innerHTML = `
+                <div class="flex items-start gap-2">
+                    <span class="text-base">${icons[type]}</span>
+                    <div class="flex-1">
+                        <span class="text-xs opacity-60">${new Date().toLocaleTimeString()}</span>
+                        <p class="font-medium">${message}</p>
+                    </div>
+                </div>
+            `;
+            logContainer.appendChild(logItem);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+
+        function updateLoginStatus(logged) {
+            isLoggedIn = logged;
+
+            if (logged) {
+                statusText.textContent = '로그인 됨';
+                statusDot.classList.remove('bg-red-500');
+                statusDot.classList.add('bg-green-500');
+                loginBtn.style.display = 'none';
+                logoutBtn.style.display = 'block';
+                postSection.style.display = 'block';
+                postSection.classList.add('fade-in');
+                document.getElementById('user-id').disabled = true;
+                document.getElementById('user-password').disabled = true;
+            } else {
+                statusText.textContent = '로그아웃 상태';
+                statusDot.classList.remove('bg-green-500');
+                statusDot.classList.add('bg-red-500');
+                loginBtn.style.display = 'block';
+                logoutBtn.style.display = 'none';
+                postSection.style.display = 'none';
+                document.getElementById('user-id').disabled = false;
+                document.getElementById('user-password').disabled = false;
+            }
+        }
+
+        loginBtn.addEventListener('click', async () => {
+            const userId = document.getElementById('user-id').value.trim();
+            const password = document.getElementById('user-password').value.trim();
+
+            if (!userId || !password) {
+                addLog('아이디와 비밀번호를 입력해주세요.', 'warning');
+                return;
+            }
+
+            // 로그인 정보를 localStorage에 저장만 하고 실제 로그인은 게시글 작성 시 수행
+            localStorage.setItem('naver_id', userId);
+            localStorage.setItem('naver_password', password);
+
+            addLog('로그인 정보가 저장되었습니다. 게시글 임시저장을 누르면 브라우저가 열립니다.', 'success');
+            updateLoginStatus(true);
+        });
+
+        logoutBtn.addEventListener('click', async () => {
+            logoutBtn.disabled = true;
+            addLog('로그아웃을 시도하고 있습니다...', 'info');
+
+            try {
+                const response = await fetch(`${API_URL}/logout`, { method: 'POST' });
+                const data = await response.json();
+
+                if (data.success) {
+                    addLog(data.message, 'success');
+                    updateLoginStatus(false);
+                    document.getElementById('user-password').value = '';
+                    localStorage.removeItem('naver_id');
+                    localStorage.removeItem('naver_password');
+                } else {
+                    addLog(data.message, 'error');
+                }
+            } catch (error) {
+                addLog(`로그아웃 오류: ${error.message}`, 'error');
+            } finally {
+                logoutBtn.disabled = false;
+            }
+        });
+
+        submitBtn.addEventListener('click', async () => {
+            const userId = localStorage.getItem('naver_id');
+            const password = localStorage.getItem('naver_password');
+
+            console.log('localStorage userId:', userId);
+            console.log('localStorage password:', password);
+
+            if (!userId || !password) {
+                addLog('먼저 로그인 버튼을 눌러 로그인 정보를 저장해주세요.', 'warning');
+                return;
+            }
+
+            const selectedCafeUrl = useCustomUrl ? cafeUrl.value.trim() :
+                (cafeSelect.value ? cafes[cafeSelect.value].url : cafeUrl.value.trim());
+            const title = document.getElementById('post-title').value.trim();
+            const content = document.getElementById('post-content').value.trim();
+            const imagePath = document.getElementById('image-path').value.trim();
+            const location = document.getElementById('location').value.trim();
+
+            if (!selectedCafeUrl || !title || !content) {
+                addLog('카페 URL, 제목, 본문은 필수 항목입니다.', 'warning');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="flex items-center justify-center gap-2"><svg class="animate-spin h-5 w-5" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>작성 중...</span>';
+            addLog('브라우저를 열고 로그인 중...', 'info');
+
+            try {
+                const response = await fetch(`${API_URL}/post`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        id: userId,
+                        password: password,
+                        cafe_url: selectedCafeUrl,
+                        title: title,
+                        content: content,
+                        image_path: imagePath || null,
+                        location: location || null
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    addLog(data.message, 'success');
+                    document.getElementById('post-title').value = '';
+                    document.getElementById('post-content').value = '';
+                    document.getElementById('image-path').value = '';
+                    document.getElementById('location').value = '';
+                } else {
+                    addLog(data.message, 'error');
+                }
+            } catch (error) {
+                addLog(`게시글 작성 오류: ${error.message}`, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<span class="flex items-center justify-center gap-2"><span>💾</span>게시글 임시저장</span>';
+            }
+        });
+
+        async function checkStatus() {
+            try {
+                const response = await fetch(`${API_URL}/status`);
+                const data = await response.json();
+                updateLoginStatus(data.logged_in);
+            } catch (error) {
+                addLog('서버 연결 대기 중...', 'info');
+                setTimeout(checkStatus, 2000);
+            }
+        }
+
+        // Initialize
+        renderCafeList();
+        setTimeout(checkStatus, 1000);
+
+        document.getElementById('user-password').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') loginBtn.click();
+        });
+
+        document.getElementById('location').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') submitBtn.click();
+        });
+
+        // Close modal on outside click
+        addCafeModal.addEventListener('click', (e) => {
+            if (e.target === addCafeModal) closeModal();
+        });
+
+        // AI Modal Functions
+        function openAiModal() {
+            aiModal.classList.remove('hidden');
+            aiModal.classList.add('flex');
+            // API 키 불러오기 (localStorage에 저장된 경우)
+            const savedApiKey = localStorage.getItem('gemini_api_key');
+            if (savedApiKey) {
+                document.getElementById('gemini-api-key').value = savedApiKey;
+            }
+        }
+
+        function closeAiModal() {
+            aiModal.classList.remove('flex');
+            aiModal.classList.add('hidden');
+            document.getElementById('ai-keyword').value = '';
+        }
+
+        openAiModalBtn.addEventListener('click', openAiModal);
+        document.getElementById('close-ai-modal-btn').addEventListener('click', closeAiModal);
+        document.getElementById('cancel-ai-modal-btn').addEventListener('click', closeAiModal);
+
+        // Content Type Selection
+        document.querySelectorAll('.content-type-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remove active state from all buttons
+                document.querySelectorAll('.content-type-btn').forEach(b => {
+                    b.classList.remove('bg-cafe-brown', 'text-white', 'border-cafe-brown');
+                    b.classList.add('border-cafe-beige');
+                });
+
+                // Add active state to clicked button
+                btn.classList.add('bg-cafe-brown', 'text-white', 'border-cafe-brown');
+                btn.classList.remove('border-cafe-beige');
+
+                selectedContentType = btn.getAttribute('data-type');
+            });
+        });
+
+        // AI Generate Function
+        document.getElementById('generate-ai-btn').addEventListener('click', async () => {
+            const apiKey = document.getElementById('gemini-api-key').value.trim();
+            const keyword = document.getElementById('ai-keyword').value.trim();
+
+            if (!apiKey || !keyword) {
+                addLog('API 키와 키워드를 모두 입력해주세요.', 'warning');
+                return;
+            }
+
+            // API 키 저장 (선택사항)
+            localStorage.setItem('gemini_api_key', apiKey);
+
+            const generateBtn = document.getElementById('generate-ai-btn');
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = '<span class="flex items-center justify-center gap-2"><svg class="animate-spin h-5 w-5" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>생성 중...</span>';
+            addLog('AI가 콘텐츠를 생성하고 있습니다...', 'info');
+
+            try {
+                const response = await fetch(`${API_URL}/generate-content`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        api_key: apiKey,
+                        keyword: keyword,
+                        content_type: selectedContentType
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('post-title').value = data.title;
+                    document.getElementById('post-content').value = data.content;
+                    addLog('AI 제목과 콘텐츠가 생성되었습니다!', 'success');
+                    closeAiModal();
+                } else {
+                    addLog(data.message, 'error');
+                }
+            } catch (error) {
+                addLog(`AI 생성 오류: ${error.message}`, 'error');
+            } finally {
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = '✨ AI 생성하기';
+            }
+        });
+
+        // Close AI modal on outside click
+        aiModal.addEventListener('click', (e) => {
+            if (e.target === aiModal) closeAiModal();
+        });
+
+        // Set default selected content type
+        document.querySelector('.content-type-btn[data-type="review"]').click();
+
+        // 페이지 로드 시 저장된 로그인 정보 확인
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedId = localStorage.getItem('naver_id');
+            const savedPassword = localStorage.getItem('naver_password');
+
+            if (savedId && savedPassword) {
+                document.getElementById('user-id').value = savedId;
+                document.getElementById('user-password').value = savedPassword;
+                updateLoginStatus(true);
+            }
+
+            renderCafeList();
+        });
+    </script>
+</body>
+</html>
